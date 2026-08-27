@@ -33,6 +33,7 @@
       "app",
       "appimage",
       "msi",
+      "nsis",
       "deb"
     ],
     "icon": [

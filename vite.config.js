@@ -12,7 +12,7 @@ import os from 'node:os';
  * is never part of a production bundle.
  */
 function devFsPlugin() {
-  const ROOT = path.resolve(process.env.MINICODE_ROOT || path.join(process.cwd(), '..'));
+  const ROOT = path.resolve(process.env.MINICODE_ROOT || process.cwd());
 
   // Mirrors the guard in src-tauri/src/main.rs. A path is legal only inside the
   // workspace root, or inside ~/.minicode (where user extensions live, which is
