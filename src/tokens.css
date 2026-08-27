@@ -1,9 +1,13 @@
 /* ---------------------------------------------------------------------------
-   System Interface - Skeuomorphic Clean
-   Tokens transcribed from DESIGN.md. Nothing else in the app hard-codes a
-   colour, radius, or font family; every rule reads from here, and a theme
-   extension restyles the whole IDE by overriding these same properties on
-   :root.
+   System Interface - design tokens
+   Nothing else in the app hard-codes a colour, radius, or font family; every
+   rule reads from here, and a theme extension restyles the whole IDE by
+   overriding these same properties on :root.
+
+   The palette below is Graphite, the default theme. It is duplicated in
+   theme.js as GRAPHITE_TOKENS: this copy paints the first frame before any
+   script runs, that one re-applies it when the user switches back. Keep them
+   in step -- a mismatch shows up as a colour flash on load.
    --------------------------------------------------------------------------- */
 
 @font-face {
@@ -24,13 +28,13 @@
 :root {
   /* --- palette ------------------------------------------------------------ */
   --primary: #FFB900;
-  --secondary: #000000;
+  --secondary: #0E0F11;
   --accent: #F78200;
-  --bg: #000000;
-  --surface: #521111;
-  --text: #FFFFFF;
-  --text-dim: #A1A1AA;
-  --border: #A3A3A3;
+  --bg: #141517;
+  --surface: #1C1E22;
+  --text: #E5E7EB;
+  --text-dim: #8B919B;
+  --border: #9CA3AF;
 
   /* Spectrum Chroma, from the source's own colour strip. Used as the semantic
      ramp: syntax tokens, git marks, diagnostic severities. Keeping the editor
@@ -43,16 +47,16 @@
   --chroma-purple: #973999;
   --chroma-blue: #009CDF;
 
-  /* Derived surfaces. The source uses one surface token; a shell this dense
+  /* Derived surfaces. A theme supplies one surface token; a shell this dense
      needs a couple of steps around it, so these are mixed from it rather than
-     invented, keeping the maroon cast consistent. */
+     invented, and every theme's cast stays consistent for free. */
   --surface-raised: color-mix(in srgb, var(--surface) 82%, #FFFFFF 8%);
   --surface-sunken: color-mix(in srgb, var(--surface) 78%, #000000 22%);
   --surface-hover: color-mix(in srgb, var(--surface) 84%, #FFFFFF 12%);
 
-  /* Border roles. The spec's #A3A3A3 is bright against black, so it reads as a
-     machined bezel edge when used at 1px and at reduced alpha for interior
-     rules -- full strength only where two panes actually meet. */
+  /* Border roles. The border token is bright against the ground, so it reads
+     as a machined bezel edge when used at 1px and at reduced alpha for
+     interior rules -- full strength only where two panes actually meet. */
   --edge: color-mix(in srgb, var(--border) 42%, transparent);
   --edge-soft: color-mix(in srgb, var(--border) 18%, transparent);
   --edge-lit: color-mix(in srgb, #FFFFFF 14%, transparent);

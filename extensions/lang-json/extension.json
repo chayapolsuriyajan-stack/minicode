@@ -1,0 +1,13 @@
+{
+  "id": "lang-json",
+  "name": "JSON",
+  "version": "1.0.0",
+  "description": "Syntax highlighting for .json, .jsonc and .json5 files. Monaco's basic-languages set has no JSON grammar -- its built-in JSON support lives in the language service, which is megabytes of worker this build deliberately leaves out.",
+  "main": "index.js",
+  "activationEvents": ["onStartup"],
+  "contributes": {
+    "languages": [
+      { "id": "json", "extensions": [".json", ".jsonc", ".json5", ".webmanifest"], "aliases": ["JSON"] }
+    ]
+  }
+}

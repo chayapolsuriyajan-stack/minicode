@@ -5,8 +5,8 @@
  * which is what preserves undo history, cursor position and scroll per file --
  * the same approach VS Code takes and much cheaper than an editor per tab.
  */
-import { monaco, languageFor, isBinary, MAX_FILE_BYTES } from './langs.js';
-import { initThemes } from './theme.js';
+import { monaco, languageFor, ensureGrammar, isBinary, MAX_FILE_BYTES } from './langs.js';
+import { initThemes, activeTheme, themeId } from './theme.js';
 import { fsapi } from './fsapi.js';
 import { emitter } from './events.js';
 // Vite's ?worker suffix turns the module into a Worker constructor and bundles
@@ -47,7 +47,9 @@ let currentPath = null;
 export function createEditor(container) {
   initThemes();
   editor = monaco.editor.create(container, {
-    theme: 'skeuomorphic-clean',
+    // initThemes() has already applied the default, so read it back rather
+    // than naming a theme here and having the two drift apart.
+    theme: themeId(activeTheme()),
     automaticLayout: true,
     fontFamily: "'DM Mono', ui-monospace, Menlo, Consolas, monospace",
     fontSize: 13,
@@ -68,6 +70,16 @@ export function createEditor(container) {
     overviewRulerBorder: false,
     fixedOverflowWidgets: true,
   });
+
+  // Monaco measures character advance once, at construction. DM Mono is a
+  // webfont, so that measurement lands on the fallback face and every column
+  // after it is computed from the wrong width -- the caret and selection drift
+  // further from the glyphs the longer the line. Re-measure once the real face
+  // is available, and again on any later font load.
+  if (document.fonts) {
+    document.fonts.ready.then(() => monaco.editor.remeasureFonts());
+    document.fonts.addEventListener('loadingdone', () => monaco.editor.remeasureFonts());
+  }
 
   editor.onDidChangeCursorPosition((e) => emitter.emit('cursor', e.position));
   editor.onDidChangeModelContent(() => {
@@ -105,7 +117,9 @@ export async function openModel(path) {
   }
 
   const text = await fsapi.readFile(path);
-  const model = monaco.editor.createModel(text, languageFor(path), monaco.Uri.file('/' + path));
+  const language = languageFor(path);
+  await ensureGrammar(language);
+  const model = monaco.editor.createModel(text, language, monaco.Uri.file('/' + path));
   const entry = { model, view: null, saved: text };
   cache.set(path, entry);
   emitter.emit('documentOpened', { path, model });
@@ -153,7 +167,15 @@ export function renameModel(from, to) {
   if (!entry) return;
   // A model's URI is immutable, so recreate it and carry the text across.
   const text = entry.model.getValue();
-  const fresh = monaco.editor.createModel(text, languageFor(to), monaco.Uri.file('/' + to));
+  // Renaming can change the language, and this runs inside a synchronous
+  // event handler so it cannot await the new grammar. Start in plaintext and
+  // switch once the grammar is in hand: the transition is what makes Monaco
+  // re-tokenise, and going through plaintext guarantees there is one.
+  const language = languageFor(to);
+  const fresh = monaco.editor.createModel(text, 'plaintext', monaco.Uri.file('/' + to));
+  ensureGrammar(language).then(() => {
+    if (!fresh.isDisposed()) monaco.editor.setModelLanguage(fresh, language);
+  });
   entry.model.dispose();
   cache.delete(from);
   cache.set(to, { model: fresh, view: entry.view, saved: entry.saved });
@@ -163,9 +185,11 @@ export function renameModel(from, to) {
   }
 }
 
-export function setLanguage(path, languageId) {
+export async function setLanguage(path, languageId) {
   const entry = cache.get(path);
-  if (entry) monaco.editor.setModelLanguage(entry.model, languageId);
+  if (!entry) return;
+  await ensureGrammar(languageId);
+  monaco.editor.setModelLanguage(entry.model, languageId);
 }
 
 export const openPaths = () => [...cache.keys()];

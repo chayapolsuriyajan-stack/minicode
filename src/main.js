@@ -221,7 +221,7 @@ cmd('editor.selectLanguage', 'Change Language Mode', async () => {
     items: allLanguages().map((l) => ({ label: l.label, description: l.id, value: l.id })),
   });
   if (choice) {
-    ed.setLanguage(path, choice);
+    await ed.setLanguage(path, choice);
     emitter.emit('activeChanged', { path, model: ed.modelFor(path) });
   }
 }, 'Editor');

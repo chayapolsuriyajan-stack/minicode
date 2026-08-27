@@ -1,0 +1,16 @@
+{
+  "id": "theme-pack",
+  "name": "Theme Pack",
+  "version": "1.0.0",
+  "description": "Four more colour themes -- Midnight, Forest, Ember and Paper -- including the only light theme in the build. Registered through the same contribution point a third-party theme would use.",
+  "main": "index.js",
+  "activationEvents": ["onStartup"],
+  "contributes": {
+    "themes": [
+      { "label": "Midnight" },
+      { "label": "Forest" },
+      { "label": "Ember" },
+      { "label": "Paper" }
+    ]
+  }
+}

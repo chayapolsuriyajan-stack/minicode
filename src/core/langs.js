@@ -56,6 +56,53 @@ export function languageFor(path) {
   return best ? best.id : 'plaintext';
 }
 
+/**
+ * Resolve a language's grammar before anything renders in it.
+ *
+ * Grammars load lazily, and Monaco does not repaint a view whose grammar
+ * arrives after its model was attached -- the model retokenises but the
+ * rendered lines keep the plaintext colouring they were first painted with,
+ * for the rest of the session. Awaiting this before creating a model closes
+ * that window.
+ *
+ * There is no public "load this grammar" call. `tokenize` is the one entry
+ * point that reaches Monaco's tokeniser factory with no other effect, so it
+ * both starts the load and reports progress. (`colorize` reaches it too, but
+ * re-registers document.body as an editor container on the way, which rewrites
+ * the theme's colour classes and leaves every token rendering as default
+ * foreground.) It does not await, so poll it until the language starts
+ * claiming the probe.
+ */
+const GRAMMAR_TIMEOUT_MS = 1500;
+const PROBE = 'x "s" 1';
+
+export function ensureGrammar(languageId) {
+  if (!languageId || languageId === 'plaintext') return Promise.resolve();
+
+  const loaded = () => {
+    try {
+      // The null tokeniser attributes the whole line to one empty-typed token;
+      // any real grammar names at least one of the three probe fragments.
+      return monaco.editor.tokenize(PROBE, languageId)[0].some((t) => t.type !== '');
+    } catch {
+      return true; // unknown language: nothing to wait for
+    }
+  };
+
+  if (loaded()) return Promise.resolve();
+
+  // Falling through on timeout is deliberate: the file opens either way, and
+  // waiting longer than this is worse than the colouring arriving late.
+  return new Promise((resolve) => {
+    const started = Date.now();
+    const tick = () => {
+      if (loaded() || Date.now() - started > GRAMMAR_TIMEOUT_MS) resolve();
+      else setTimeout(tick, 30);
+    };
+    setTimeout(tick, 30);
+  });
+}
+
 /** Human label for the status bar. */
 export function languageLabel(id) {
   const lang = monaco.languages.getLanguages().find((l) => l.id === id);

@@ -87,11 +87,12 @@ export function makeApi(extId, subs) {
     languages: {
       /**
        * Register a language the same way Monaco's own definitions do: an id
-       * with extensions, a Monarch grammar, and an optional language config.
-       * After this, files matching the extensions resolve to it automatically.
+       * with extensions and exact filenames, a Monarch grammar, and an
+       * optional language config. After this, files matching either resolve to
+       * it automatically.
        */
-      register({ id, extensions = [], aliases = [], grammar, configuration }) {
-        monaco.languages.register({ id, extensions, aliases });
+      register({ id, extensions = [], filenames = [], aliases = [], grammar, configuration }) {
+        monaco.languages.register({ id, extensions, filenames, aliases });
         if (grammar) monaco.languages.setMonarchTokensProvider(id, grammar);
         if (configuration) monaco.languages.setLanguageConfiguration(id, configuration);
         invalidateLanguageMaps();

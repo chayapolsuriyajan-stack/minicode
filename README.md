@@ -157,7 +157,13 @@ file** — relative imports cannot resolve.
 - **`extensions/lang-ini`** — a whole language in ~40 lines: Monarch grammar plus
   language config. Contributed languages resolve through the normal
   extension→language map and appear in *Change Language Mode* alongside built-ins.
+- **`extensions/lang-json`, `extensions/lang-toml`** — the two formats this build
+  would otherwise have no colours for. Monaco's basic-languages set has no TOML
+  definition at all, and its JSON support lives in the language service that
+  costs the 8 MB above, so both ship here as plain grammars instead.
 - **`extensions/theme-classic-dark`** — restyles Monaco *and* the chrome.
+- **`extensions/theme-pack`** — four themes from one `activate()`, including
+  Paper, the only light theme in the build.
 - **`extensions-optional/lang-typescript-ide`** — the interesting one. Monaco's
   TypeScript service is larger than everything else here combined, so it is not
   compiled in unless you build with `MINICODE_OPTIONAL=1`. It claims Monaco's
@@ -166,16 +172,21 @@ file** — relative imports cannot resolve.
 
 ## Design
 
-The interface follows *System Interface — Skeuomorphic Clean*: black ground,
-`#521111` surfaces, amber/orange actions, DM Mono throughout with Instrument
-Serif for body copy, and tight 2px/4px radii. Panes are discrete plates with a
-lit top edge and a cast shadow; inputs are inset, buttons and tabs raised. No
-gradients — *clean* is the operative half.
+The interface follows *System Interface — Skeuomorphic Clean*: DM Mono
+throughout with Instrument Serif for body copy, tight 2px/4px radii, panes as
+discrete plates with a lit top edge and a cast shadow, inputs inset, buttons and
+tabs raised. No gradients — *clean* is the operative half.
+
+The default theme is **Graphite**, a neutral slate. The original maroon
+treatment (black ground, `#521111` surfaces) is still there as *Skeuomorphic
+Clean*, and five more ship alongside it — pick one from *Preferences: Color
+Theme*, and it is remembered across sessions.
 
 `src/tokens.css` holds the tokens; nothing else hard-codes a colour, radius or
 font. Syntax colours come from the source's own Spectrum Chroma ramp, the same
 ramp the chrome uses, so the code area reads as part of the system rather than
-an editor dropped into it.
+an editor dropped into it. A theme overrides those same custom properties, which
+is why one contribution restyles the whole shell and not just the code area.
 
 The spec's ambient WebGL layer is deliberately **not** implemented: a background
 render loop costs both megabytes and battery in a text editor.
@@ -195,7 +206,7 @@ ide/
       fsapi.js       the one fs interface; Tauri or dev backend
       editor.js      Monaco instance, model cache, worker registry
       langs.js       extension -> language, lazy grammar loading
-      theme.js       Skeuomorphic Clean, for Monaco and the chrome
+      theme.js       built-in themes, for Monaco and the chrome
       explorer.js    the file tree and all CRUD
       tabs.js        tab strip, dirty state, close gate
       extensions.js  discovery, contributions, activation
